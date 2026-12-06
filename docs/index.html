@@ -130,6 +130,18 @@
       font-size: 1.05rem;
     }
 
+    .brand-mark {
+      width: 28px;
+      height: 28px;
+      display: grid;
+      place-items: center;
+      border: 1px solid rgba(201, 162, 74, 0.55);
+      color: var(--cyan);
+      background: linear-gradient(135deg, rgba(201, 162, 74, 0.14), rgba(102, 224, 255, 0.06));
+    }
+
+    .brand-mark svg { width: 16px; height: 16px; display: block; }
+
     .nav {
       display: flex;
       align-items: center;
@@ -558,6 +570,12 @@
   <header class="topbar">
     <div class="wrap topbar-inner">
       <a class="brand" href="#top" aria-label="KFL — на главную">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none">
+            <path d="M12 2 21 12 12 22 3 12Z" stroke="currentColor" stroke-width="1.8"/>
+            <path d="M12 7 17 12 12 17 7 12Z" fill="currentColor" opacity=".55"/>
+          </svg>
+        </span>
         <span>KFL</span>
       </a>
       <nav class="nav" aria-label="Основная навигация">
