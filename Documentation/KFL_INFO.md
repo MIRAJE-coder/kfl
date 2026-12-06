@@ -110,7 +110,7 @@ Tools        — вспомогательные инструменты.
 ## 8. Документация
 
 - Основной дизайн-документ: `Documentation/GDD.md`.
-- Техническая архитектура: `Documentation/Architecture/Overview.md`.
+- Техническая архитектура: `Documentation/TECHNICAL_OVERVIEW.md`.
 - Карточка проекта: `Documentation/KFL_INFO.md`.
 - Автоматическая документация: планируется.
 - Каталог моделей и ресурсов: планируется.

@@ -77,8 +77,9 @@ Tools/         — вспомогательные инструменты
 ## Документация
 
 - [GDD](Documentation/GDD.md) — видение, роли, урон, предметы, сокеты, камни душ, комнаты, мультиплеер, MVP.
-- [Архитектура](Documentation/Architecture/Overview.md) — техническая архитектура и пайплайны.
+- [Архитектура](Documentation/TECHNICAL_OVERVIEW.md) — техническая архитектура и пайплайны.
 - [Карточка проекта](Documentation/KFL_INFO.md) — краткая информация.
+- [CHANGELOG](Documentation/CHANGELOG.md) — журнал изменений ИИ.
 
 ## Арт-направление
 
