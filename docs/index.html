@@ -3,822 +3,165 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>KFL — кооперативный roguelite</title>
-  <meta name="description" content="KFL — top-down 3D кооперативный PvE roguelite на Godot 4.7 .NET. Процедурные комнаты, торговцы, предметы с сокетами и камни душ.">
-  <meta property="og:title" content="KFL — кооперативный roguelite">
-  <meta property="og:description" content="Top-down 3D кооперативный PvE roguelite. Процедурные комнаты, торговцы, предметы с сокетами и камни душ.">
-  <meta property="og:type" content="website">
+  <meta name="theme-color" content="#101311">
+  <meta name="description" content="KFL — кооперативный top-down PvE roguelite о процедурных комнатах, командных сборках и бесконечном забеге.">
+  <title>KFL — Co-op PvE Roguelite</title>
   <style>
     :root {
-      --bg: #0b0d10;
-      --bg-soft: #10141a;
-      --panel: #151a20;
-      --panel-2: #1b2129;
-      --line: #2a3038;
-      --ink: #e8e0cf;
-      --muted: #9aa3ad;
-      --gold: #c9a24a;
-      --gold-bright: #e0bd6a;
-      --cyan: #66e0ff;
-      --danger: #d96b5f;
-      --max: 1180px;
-      --pad: clamp(20px, 4vw, 56px);
-      --radius: 3px;
-      --font: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
-      --mono: ui-monospace, "Cascadia Code", "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+      color-scheme: dark;
+      --bg: #101311; --panel: #171d19; --panel2: #1d2620;
+      --line: #303d34; --text: #edf2eb; --muted: #a7b3a8;
+      --accent: #9bd6b0; --accent2: #d7bd7a; --max: 1080px;
     }
-
     * { box-sizing: border-box; }
-
-    html {
-      scroll-behavior: smooth;
-      scroll-padding-top: 92px;
-    }
-
+    html { scroll-behavior: smooth; }
     body {
-      margin: 0;
-      background:
-        radial-gradient(900px 600px at 78% 8%, rgba(102, 224, 255, 0.08), transparent 62%),
-        radial-gradient(800px 500px at 8% 38%, rgba(201, 162, 74, 0.06), transparent 60%),
+      margin: 0; background:
+        radial-gradient(ellipse at 75% -10%, rgba(116,164,128,.13), transparent 42%),
         var(--bg);
-      color: var(--ink);
-      font-family: var(--font);
-      line-height: 1.65;
-      -webkit-font-smoothing: antialiased;
-      overflow-x: hidden;
+      color: var(--text); font: 16px/1.65 system-ui, -apple-system, Segoe UI, sans-serif;
     }
-
-    body::before {
-      content: "";
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      background-image:
-        linear-gradient(60deg, rgba(201, 162, 74, 0.035) 1px, transparent 1px),
-        linear-gradient(-60deg, rgba(102, 224, 255, 0.025) 1px, transparent 1px);
-      background-size: 72px 72px;
-      mask-image: radial-gradient(ellipse at 50% 20%, #000 0%, transparent 72%);
-      z-index: 0;
-    }
-
-    ::selection { background: rgba(102, 224, 255, 0.25); color: #fff; }
-
-    a { color: inherit; }
-
-    a:focus-visible,
-    button:focus-visible {
-      outline: 2px solid var(--cyan);
-      outline-offset: 3px;
-    }
-
-    .skip {
-      position: absolute;
-      left: 16px;
-      top: -80px;
-      z-index: 100;
-      background: var(--gold);
-      color: #12100a;
-      padding: 10px 14px;
-      font-weight: 700;
-      text-decoration: none;
-      border-radius: var(--radius);
-    }
-
-    .skip:focus { top: 16px; }
-
-    .wrap {
-      width: min(var(--max), calc(100% - var(--pad) * 2));
-      margin-inline: auto;
-      position: relative;
-      z-index: 1;
-    }
-
-    .eyebrow {
-      margin: 0 0 10px;
-      font-family: var(--mono);
-      font-size: 0.72rem;
-      letter-spacing: 0.18em;
-      text-transform: uppercase;
-      color: var(--gold);
-    }
-
-    .topbar {
-      position: sticky;
-      top: 0;
-      z-index: 20;
-      border-bottom: 1px solid rgba(201, 162, 74, 0.18);
-      background: rgba(11, 13, 16, 0.82);
-      backdrop-filter: blur(14px);
-    }
-
-    .topbar-inner {
-      min-height: 72px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 24px;
-    }
-
-    .brand {
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
-      color: var(--ink);
-      text-decoration: none;
-      font-weight: 800;
-      letter-spacing: 0.08em;
-      font-size: 1.05rem;
-    }
-
-    .brand-mark {
-      width: 28px;
-      height: 28px;
-      display: grid;
-      place-items: center;
-      border: 1px solid rgba(201, 162, 74, 0.55);
-      color: var(--cyan);
-      background: linear-gradient(135deg, rgba(201, 162, 74, 0.14), rgba(102, 224, 255, 0.06));
-    }
-
-    .brand-mark svg { width: 16px; height: 16px; display: block; }
-
-    .nav {
-      display: flex;
-      align-items: center;
-      gap: clamp(12px, 2vw, 26px);
-      font-size: 0.94rem;
-    }
-
-    .nav a {
-      color: var(--muted);
-      text-decoration: none;
-      padding: 6px 0;
-      border-bottom: 1px solid transparent;
-      transition: color 160ms ease, border-color 160ms ease;
-    }
-
-    .nav a:hover { color: var(--ink); border-color: var(--gold); }
-
-    .hero {
-      padding: clamp(56px, 9vw, 112px) 0 clamp(48px, 7vw, 88px);
-    }
-
-    .hero h1 {
-      margin: 0 0 20px;
-      font-size: clamp(4.5rem, 13vw, 9rem);
-      line-height: 0.82;
-      letter-spacing: -0.07em;
-      font-weight: 850;
-      color: var(--ink);
-      text-shadow: 0 0 60px rgba(102, 224, 255, 0.08);
-    }
-
-    .hero h1 span { color: var(--gold); }
-
-    .lede {
-      max-width: 58ch;
-      margin: 0 0 28px;
-      color: var(--muted);
-      font-size: clamp(1.02rem, 1.5vw, 1.2rem);
-    }
-
-    .lede strong { color: var(--ink); font-weight: 600; }
-
-    .hero-actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
-      margin-bottom: 34px;
-    }
-
-    .button {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      min-height: 46px;
-      padding: 11px 18px;
-      border: 1px solid transparent;
-      border-radius: var(--radius);
-      font: inherit;
-      font-weight: 700;
-      text-decoration: none;
-      cursor: pointer;
-      transition: transform 160ms ease, background 160ms ease, border-color 160ms ease, color 160ms ease;
-    }
-
-    .button.primary {
-      background: var(--gold);
-      color: #12100a;
-      border-color: var(--gold);
-    }
-
-    .button.primary:hover { background: var(--gold-bright); transform: translateY(-1px); }
-
-    .button.ghost {
-      background: transparent;
-      color: var(--ink);
-      border-color: var(--line);
-    }
-
-    .button.ghost:hover { border-color: var(--gold); color: var(--gold-bright); }
-
-    .facts {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 1px;
-      margin: 0;
-      border: 1px solid var(--line);
-      background: var(--line);
-      max-width: 520px;
-    }
-
-    .facts > div {
-      background: var(--bg-soft);
-      padding: 14px 16px;
-    }
-
-    .facts dt {
-      font-family: var(--mono);
-      font-size: 0.66rem;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-      color: var(--muted);
-    }
-
-    .facts dd {
-      margin: 4px 0 0;
-      font-weight: 700;
-      font-size: 1.05rem;
-      color: var(--ink);
-    }
-
-    .section {
-      padding: clamp(48px, 7vw, 86px) 0;
-      border-top: 1px solid rgba(42, 48, 56, 0.8);
-    }
-
-    .section-head {
-      display: grid;
-      grid-template-columns: minmax(0, 0.38fr) minmax(0, 0.62fr);
-      gap: clamp(20px, 5vw, 64px);
-      align-items: start;
-      margin-bottom: clamp(26px, 4vw, 44px);
-    }
-
-    .section-head h2 {
-      margin: 0;
-      font-size: clamp(1.7rem, 4vw, 3rem);
-      line-height: 1.03;
-      letter-spacing: -0.04em;
-      font-weight: 800;
-    }
-
-    .two-col {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: clamp(20px, 4vw, 48px);
-      color: var(--muted);
-      max-width: 980px;
-    }
-
-    .two-col p { margin: 0; }
-    .two-col strong { color: var(--ink); font-weight: 600; }
-
-    .cards {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 14px;
-    }
-
-    .card {
-      position: relative;
-      padding: 24px;
-      background: linear-gradient(160deg, rgba(27, 33, 41, 0.96), rgba(16, 20, 26, 0.96));
-      border: 1px solid var(--line);
-      clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14px 100%, 0 calc(100% - 14px));
-      transition: border-color 180ms ease, transform 180ms ease, background 180ms ease;
-    }
-
-    .card:hover {
-      border-color: rgba(201, 162, 74, 0.55);
-      transform: translateY(-2px);
-      background: linear-gradient(160deg, rgba(33, 40, 49, 0.98), rgba(18, 23, 29, 0.98));
-    }
-
-    .card h3 {
-      margin: 0 0 8px;
-      font-size: 1.05rem;
-      letter-spacing: -0.01em;
-    }
-
-    .card p {
-      margin: 0;
-      color: var(--muted);
-      font-size: 0.94rem;
-    }
-
-    .card .tag {
-      display: inline-block;
-      margin-bottom: 14px;
-      font-family: var(--mono);
-      font-size: 0.64rem;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-      color: var(--cyan);
-    }
-
-    .loop {
-      list-style: none;
-      padding: 0;
-      margin: 0;
-      display: grid;
-      grid-template-columns: repeat(5, minmax(0, 1fr));
-      gap: 12px;
-      counter-reset: step;
-    }
-
-    .loop li {
-      counter-increment: step;
-      position: relative;
-      padding: 20px 18px 18px;
-      border-top: 2px solid var(--gold);
-      background: linear-gradient(180deg, rgba(201, 162, 74, 0.06), transparent 40%);
-      color: var(--muted);
-      font-size: 0.92rem;
-    }
-
-    .loop li::before {
-      content: "0" counter(step);
-      display: block;
-      margin-bottom: 10px;
-      font-family: var(--mono);
-      font-size: 0.7rem;
-      letter-spacing: 0.12em;
-      color: var(--gold);
-    }
-
-    .loop strong {
-      display: block;
-      margin-bottom: 4px;
-      color: var(--ink);
-      font-size: 0.98rem;
-    }
-
-    .build-lab {
-      margin-top: clamp(32px, 5vw, 56px);
-      display: grid;
-      grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
-      gap: 0;
-      border: 1px solid var(--line);
-      background: var(--bg-soft);
-      clip-path: polygon(0 0, calc(100% - 18px) 0, 100% 18px, 100% 100%, 18px 100%, 0 calc(100% - 18px));
-    }
-
-    .build-copy {
-      padding: clamp(22px, 3.4vw, 38px);
-      border-right: 1px solid var(--line);
-    }
-
-    .build-copy h3 {
-      margin: 0 0 10px;
-      font-size: clamp(1.35rem, 2.4vw, 1.85rem);
-      letter-spacing: -0.03em;
-    }
-
-    .build-copy p {
-      margin: 0 0 20px;
-      color: var(--muted);
-    }
-
-    .build-output {
-      padding: clamp(22px, 3.4vw, 38px);
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      min-height: 240px;
-      background:
-        radial-gradient(500px 220px at 20% 0%, rgba(102, 224, 255, 0.08), transparent 70%),
-        var(--panel);
-    }
-
-    .build-role {
-      margin: 0 0 6px;
-      font-family: var(--mono);
-      font-size: 0.68rem;
-      letter-spacing: 0.16em;
-      text-transform: uppercase;
-      color: var(--cyan);
-    }
-
-    .build-output h3 {
-      margin: 0 0 8px;
-      font-size: clamp(1.3rem, 2.4vw, 1.7rem);
-      letter-spacing: -0.02em;
-    }
-
-    .build-stack {
-      margin: 0 0 12px;
-      color: var(--gold);
-      font-size: 0.95rem;
-    }
-
-    .build-plan {
-      margin: 0;
-      color: var(--muted);
-      max-width: 46ch;
-    }
-
-    .build-meta {
-      margin-top: 18px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      font-family: var(--mono);
-      font-size: 0.68rem;
-      letter-spacing: 0.1em;
-      color: var(--muted);
-    }
-
-    .build-dots { display: flex; gap: 5px; }
-
-    .build-dots span {
-      width: 18px;
-      height: 3px;
-      background: var(--line);
-      transition: background 160ms ease;
-    }
-
-    .build-dots span.on { background: var(--gold); }
-
-    .status-grid {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 14px;
-    }
-
-    .status-card {
-      padding: 24px;
-      border: 1px solid var(--line);
-      background: var(--bg-soft);
-      clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14px 100%, 0 calc(100% - 14px));
-    }
-
-    .badge {
-      display: inline-block;
-      margin-bottom: 14px;
-      padding: 3px 8px;
-      border: 1px solid var(--line);
-      font-family: var(--mono);
-      font-size: 0.62rem;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-      color: var(--muted);
-    }
-
-    .badge.accent { border-color: rgba(201, 162, 74, 0.55); color: var(--gold-bright); }
-
-    .status-card h3 {
-      margin: 0 0 8px;
-      font-size: 1.05rem;
-    }
-
-    .status-card p {
-      margin: 0;
-      color: var(--muted);
-      font-size: 0.94rem;
-    }
-
-    .doc-links {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 14px;
-    }
-
-    .doc-link {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      padding: 22px;
-      border: 1px solid var(--line);
-      background: var(--bg-soft);
-      text-decoration: none;
-      transition: border-color 160ms ease, background 160ms ease;
-    }
-
-    .doc-link:hover { border-color: var(--gold); background: var(--panel); }
-
-    .doc-link span:first-child {
-      font-family: var(--mono);
-      font-size: 0.66rem;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-      color: var(--gold);
-    }
-
-    .doc-link strong { font-size: 1.05rem; }
-
-    .doc-link span:last-child { color: var(--muted); font-size: 0.92rem; }
-
-    .footer {
-      padding: 32px 0 44px;
-      border-top: 1px solid var(--line);
-      color: var(--muted);
-      font-size: 0.9rem;
-    }
-
-    .footer-inner {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-    }
-
-    .footer a { color: var(--ink); text-decoration: none; border-bottom: 1px solid var(--gold); }
-    .footer a:hover { color: var(--gold-bright); }
-
-    @media (max-width: 980px) {
-      .section-head { grid-template-columns: 1fr; gap: 12px; }
-      .cards, .status-grid, .doc-links { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .loop { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-      .build-lab { grid-template-columns: 1fr; }
-      .build-copy { border-right: 0; border-bottom: 1px solid var(--line); }
-    }
-
-    @media (max-width: 680px) {
-      .nav { display: none; }
-      .hero h1 { font-size: clamp(4rem, 24vw, 6rem); }
-      .facts { grid-template-columns: 1fr; }
-      .two-col, .cards, .status-grid, .doc-links, .loop { grid-template-columns: 1fr; }
-      .hero-actions .button { width: 100%; }
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      html { scroll-behavior: auto; }
-      *, *::before, *::after {
-        transition-duration: 0.01ms !important;
-        animation-duration: 0.01ms !important;
-        animation-iteration-count: 1 !important;
-      }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .wrap { width: min(var(--max), calc(100% - 40px)); margin: auto; }
+    header { border-bottom: 1px solid var(--line); background: rgba(16,19,17,.88); }
+    .nav { min-height: 68px; display:flex; align-items:center; justify-content:space-between; gap:20px; }
+    .wordmark { font-weight: 850; letter-spacing: .18em; font-size: 1.25rem; }
+    nav { display:flex; flex-wrap:wrap; gap:18px; font-size:.9rem; }
+    .hero { padding: 92px 0 76px; }
+    .eyebrow { color:var(--accent2); text-transform:uppercase; letter-spacing:.16em; font-size:.75rem; font-weight:700; }
+    h1 { font-size: clamp(2.8rem, 8vw, 5.8rem); line-height:.98; letter-spacing:-.055em; margin:18px 0 24px; max-width:850px; }
+    .lead { color:var(--muted); font-size:clamp(1.05rem,2vw,1.3rem); max-width:720px; }
+    .actions { display:flex; flex-wrap:wrap; gap:12px; margin-top:30px; }
+    .button { display:inline-block; padding:11px 17px; border:1px solid var(--line); border-radius:8px; background:var(--panel); color:var(--text); font-weight:650; }
+    .button.primary { background:var(--accent); color:#102016; border-color:var(--accent); }
+    .stats { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-top:46px; max-width:700px; }
+    .stat { border:1px solid var(--line); background:rgba(23,29,25,.75); border-radius:10px; padding:16px; }
+    .stat b { display:block; font-size:1.45rem; color:var(--accent); }
+    .stat span { color:var(--muted); font-size:.86rem; }
+    section { padding:54px 0; border-top:1px solid var(--line); }
+    h2 { font-size:clamp(1.65rem,4vw,2.4rem); line-height:1.12; margin:0 0 14px; letter-spacing:-.03em; }
+    h3 { margin:0 0 8px; font-size:1.08rem; }
+    p { margin:0 0 12px; }
+    .muted { color:var(--muted); }
+    .grid { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin-top:24px; }
+    .card { padding:20px; border:1px solid var(--line); border-radius:12px; background:linear-gradient(160deg,var(--panel2),var(--panel)); }
+    .tag { display:inline-block; color:var(--accent2); font-size:.74rem; letter-spacing:.1em; text-transform:uppercase; margin-bottom:10px; }
+    .steps { counter-reset:step; display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-top:24px; }
+    .step { padding:18px; border-left:2px solid var(--accent); background:var(--panel); }
+    .step:before { counter-increment:step; content:"0" counter(step); color:var(--accent2); font-weight:800; display:block; margin-bottom:8px; }
+    .notice { padding:18px 20px; border:1px solid #6b5b36; background:rgba(215,189,122,.07); border-radius:10px; margin-top:20px; }
+    ul { padding-left:20px; color:var(--muted); }
+    li { margin:5px 0; }
+    footer { border-top:1px solid var(--line); padding:28px 0 42px; color:var(--muted); font-size:.88rem; }
+    @media (max-width:760px) {
+      .nav { align-items:flex-start; flex-direction:column; padding:16px 0; }
+      nav { gap:12px; }
+      .hero { padding:64px 0 54px; }
+      .grid,.steps { grid-template-columns:1fr; }
+      .stats { grid-template-columns:1fr; }
     }
   </style>
 </head>
 <body>
-  <a class="skip" href="#main">К содержанию</a>
+<header>
+  <div class="wrap nav">
+    <a class="wordmark" href="#top" aria-label="KFL — наверх">KFL</a>
+    <nav aria-label="Основная навигация">
+      <a href="#game">Игра</a><a href="#loop">Забег</a><a href="#builds">Сборки</a>
+      <a href="#co-op">Кооператив</a><a href="#status">Статус</a>
+    </nav>
+  </div>
+</header>
 
-  <header class="topbar">
-    <div class="wrap topbar-inner">
-      <a class="brand" href="#top" aria-label="KFL — на главную">
-        <span class="brand-mark" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none">
-            <path d="M12 2 21 12 12 22 3 12Z" stroke="currentColor" stroke-width="1.8"/>
-            <path d="M12 7 17 12 12 17 7 12Z" fill="currentColor" opacity=".55"/>
-          </svg>
-        </span>
-        <span>KFL</span>
-      </a>
-      <nav class="nav" aria-label="Основная навигация">
-        <a href="#about">О проекте</a>
-        <a href="#mechanics">Механики</a>
-        <a href="#loop">Забег</a>
-        <a href="#status">Статус</a>
-        <a href="#docs">Документация</a>
-      </nav>
+<main id="top">
+  <div class="wrap hero">
+    <div class="eyebrow">Рабочее название · проект в разработке</div>
+    <h1>Не просто выжить.<br>Собрать свой путь.</h1>
+    <p class="lead">KFL — кооперативный 3D top-down PvE roguelite о процедурных комнатах, командных решениях и сборках, которые меняют ход боя.</p>
+    <div class="actions">
+      <a class="button primary" href="https://github.com/MIRAJE-coder/kfl">Открыть репозиторий</a>
+      <a class="button" href="#game">Узнать о проекте</a>
     </div>
-  </header>
-
-  <main id="main">
-    <section class="wrap hero" id="top">
-      <div class="hero-copy">
-        <p class="eyebrow">pre-production · Godot 4.7 .NET</p>
-        <h1>K<span>F</span>L</h1>
-        <p class="lede">Top-down 3D кооперативный PvE roguelite, где важно не только быстро нажимать, но и <strong>думать</strong>: собирать билд, управлять кулдаунами и выбирать, что купить у торговца.</p>
-        <div class="hero-actions">
-          <a class="button primary" href="#mechanics">Смотреть механики</a>
-          <a class="button ghost" href="https://github.com/MIRAJE-coder/kfl" target="_blank" rel="noopener">Репозиторий</a>
-        </div>
-        <dl class="facts">
-          <div><dt>Игроки</dt><dd>1–6</dd></div>
-          <div><dt>Камера</dt><dd>top-down 3D</dd></div>
-          <div><dt>Босс</dt><dd>каждые 30 комнат</dd></div>
-        </dl>
-      </div>
-
-    </section>
-
-    <section class="section" id="about">
-      <div class="wrap">
-        <div class="section-head">
-          <p class="eyebrow">01 / о проекте</p>
-          <h2>Комната, торговец, камень души</h2>
-        </div>
-        <div class="two-col">
-          <p><strong>KFL — рабочее название.</strong> Это кооперативный roguelite с видом сверху: бесконечный забег по процедурным комнатам и коридорам, волны врагов и босс каждые 30 комнат. Играть можно одному, локально на одном экране или онлайн до шести человек.</p>
-          <p><strong>Дропа предметов нет.</strong> Всё снаряжение, способности, примочки и камни душ покупаются у торговцев, которые появляются в коридорах до и после комнаты. С врагов падают только монеты. Это делает экономику и выбор покупки частью боя, а не лотереей после зачистки.</p>
-        </div>
-      </div>
-    </section>
-
-    <section class="section" id="mechanics">
-      <div class="wrap">
-        <div class="section-head">
-          <p class="eyebrow">02 / механики</p>
-          <h2>Сборка важнее количества</h2>
-        </div>
-        <div class="cards">
-          <article class="card">
-            <span class="tag">роли</span>
-            <h3>Мягкие архетипы</h3>
-            <p>Штурмовик, страж, маг и поддержка — не жёсткие классы, а стартовые профили. У каждого есть сильная и слабая сторона; билд может увести персонажа в сторону.</p>
-          </article>
-          <article class="card">
-            <span class="tag">урон</span>
-            <h3>Три типа урона</h3>
-            <p>Физический упирается в броню, магический — в сопротивление. Чистый игнорирует и то и другое, но встречается редко и обычно требует условия или расплаты.</p>
-          </article>
-          <article class="card">
-            <span class="tag">способности</span>
-            <h3>3 + ульт</h3>
-            <p>Три основные способности и одна ультимативная. Активные, переключаемые и пассивные. Пятый слот «находка» можно закрыть способностью, купленной у торговца.</p>
-          </article>
-          <article class="card">
-            <span class="tag">предметы</span>
-            <h3>9 предметов, 1–7 сокетов</h3>
-            <p>Стартовый пул — девять предметов. Количество сокетов зависит от грейда: от одного у обычного до шести у героического. Седьмой — только у особого экземпляра с расплатой.</p>
-          </article>
-          <article class="card">
-            <span class="tag">камни душ</span>
-            <h3>Меняют правила</h3>
-            <p>Примочки усиливают числа, камни душ переписывают поведение способности. Ледяной взрыв может стать тройным, слабее по урону, но с заморозкой и растущей зоной.</p>
-          </article>
-          <article class="card">
-            <span class="tag">экономика</span>
-            <h3>Торговцы в коридорах</h3>
-            <p>Предметы, примочки, камни, способности, лечение и реролл. Ассортимент обновляется, цены растут с глубиной. Копии стакаются, но с diminishing returns — одной стратегией игру не пройти.</p>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <section class="section" id="loop">
-      <div class="wrap">
-        <div class="section-head">
-          <p class="eyebrow">03 / забег</p>
-          <h2>Один цикл, много решений</h2>
-        </div>
-        <ol class="loop">
-          <li><strong>Выбор персонажа</strong>Роль задаёт стартовый профиль, но не запирает билд.</li>
-          <li><strong>Комната</strong>Волны врагов, препятствия и запирающиеся двери.</li>
-          <li><strong>Коридор</strong>Безопасная зона с торговцами до и после комнаты.</li>
-          <li><strong>Покупка</strong>Предмет, примочка, камень или способность — что важнее сейчас?</li>
-          <li><strong>Босс</strong>Каждые 30 комнат. После — новый цикл сложности.</li>
-        </ol>
-
-        <div class="build-lab">
-          <div class="build-copy">
-            <p class="eyebrow">проверка тона</p>
-            <h3>Собери идею билда</h3>
-            <p>Пять курируемых комбинаций, которые показывают, как предмет, камень и роль складываются в план. Нажми, чтобы перелистнуть.</p>
-            <button class="button primary" id="build-button" type="button">Показать идею билда</button>
-          </div>
-          <div class="build-output" id="build-output" aria-live="polite">
-            <p class="build-role" id="build-role">маг · контроль</p>
-            <h3 id="build-title">Ледяная триада</h3>
-            <p class="build-stack" id="build-stack">Ледяное сердце + Ледяная триада</p>
-            <p class="build-plan" id="build-plan">Три взрыва с заморозкой и растущей зоной. Урона меньше за каст, но контроль важнее бурста.</p>
-            <div class="build-meta">
-              <span id="build-count">01 / 05</span>
-              <span class="build-dots" aria-hidden="true">
-                <span class="on"></span><span></span><span></span><span></span><span></span>
-              </span>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section class="section" id="status">
-      <div class="wrap">
-        <div class="section-head">
-          <p class="eyebrow">04 / статус</p>
-          <h2>Pre-production, без обещаний</h2>
-        </div>
-        <div class="status-grid">
-          <article class="status-card">
-            <span class="badge">сейчас</span>
-            <h3>Документация и каркас</h3>
-            <p>GDD, архитектура, структура папок и локальный git. Игровых систем пока нет.</p>
-          </article>
-          <article class="status-card">
-            <span class="badge accent">MVP</span>
-            <h3>Первый играбельный срез</h3>
-            <p>Один персонаж, комната, враг, способность, предмет с сокетом, камень души, торговец, HUD и локальный кооп на двоих.</p>
-          </article>
-          <article class="status-card">
-            <span class="badge">позже</span>
-            <h3>Steam и мета</h3>
-            <p>Онлайн до шести, Steam-лобби, мета-прогрессия, полный пул предметов, боссы и финальный арт. Только после проверки цикла.</p>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <section class="section" id="docs">
-      <div class="wrap">
-        <div class="section-head">
-          <p class="eyebrow">05 / документация</p>
-          <h2>Всё уже записано</h2>
-        </div>
-        <div class="doc-links">
-          <a class="doc-link" href="https://github.com/MIRAJE-coder/kfl/blob/main/Documentation/GDD.md" target="_blank" rel="noopener">
-            <span>GDD</span>
-            <strong>Дизайн-документ</strong>
-            <span>Роли, урон, 9 предметов, сокеты, камни душ, комнаты, мультиплеер и MVP.</span>
-          </a>
-          <a class="doc-link" href="https://github.com/MIRAJE-coder/kfl/blob/main/Documentation/TECHNICAL_OVERVIEW.md" target="_blank" rel="noopener">
-            <span>архитектура</span>
-            <strong>Технический обзор</strong>
-            <span>Data-driven ресурсы, пайплайны урона и способностей, генерация по сиду, сеть.</span>
-          </a>
-          <a class="doc-link" href="https://github.com/MIRAJE-coder/kfl/blob/main/Documentation/KFL_INFO.md" target="_blank" rel="noopener">
-            <span>карточка</span>
-            <strong>KFL_INFO</strong>
-            <span>Краткая информация о проекте, статусе и ближайшем MVP.</span>
-          </a>
-        </div>
-      </div>
-    </section>
-  </main>
-
-  <footer class="footer">
-    <div class="wrap footer-inner">
-      <span>KFL — рабочее название · Godot 4.7.2 .NET / C#</span>
-      <a href="https://github.com/MIRAJE-coder/kfl" target="_blank" rel="noopener">github.com/MIRAJE-coder/kfl</a>
+    <div class="stats">
+      <div class="stat"><b>1–6</b><span>игроков — целевой диапазон</span></div>
+      <div class="stat"><b>∞</b><span>забег задуман как продолжающийся путь</span></div>
+      <div class="stat"><b>30</b><span>комната большого босса; забег после победы продолжается</span></div>
     </div>
-  </footer>
+  </div>
 
-  <script>
-    (function () {
-      const builds = [
-        {
-          role: "маг · контроль",
-          title: "Ледяная триада",
-          stack: "Ледяное сердце + Ледяная триада",
-          plan: "Три взрыва с заморозкой и растущей зоной. Урона меньше за каст, но контроль важнее бурста."
-        },
-        {
-          role: "штурмовик · риск",
-          title: "Кровавый ритуал",
-          stack: "Кровавый клык + Кровавый ритуал",
-          plan: "Способность стоит HP, но бьёт сильнее и вешает кровотечение. Вампиризм и поддержка превращают риск в ресурс."
-        },
-        {
-          role: "страж · отражение",
-          title: "Каменный ответ",
-          stack: "Шипастая броня + Каменный панцирь",
-          plan: "Больше HP и брони, меньше скорости. Враги бьют себя сами, пока ты держишь коридор."
-        },
-        {
-          role: "штурмовик · казнь",
-          title: "Королевская казнь",
-          stack: "Корона павшего короля + Королевская казнь",
-          plan: "Ульт добивает цели ниже 25% HP. Убийство возвращает половину кулдауна, промах стоит ещё десяти секунд."
-        },
-        {
-          role: "поддержка · обман",
-          title: "Двойник",
-          stack: "Сосуд душ + Двойник",
-          plan: "Рывок оставляет провокатора, который собирает врагов и взрывается. Контроль пространства вместо прямого урона."
-        }
-      ];
+  <section id="game">
+    <div class="wrap">
+      <div class="eyebrow">Концепция</div>
+      <h2>Командная игра и осмысленные сборки</h2>
+      <p class="muted" style="max-width:780px">Игроки проходят боевые комнаты, сталкиваются с волнами противников и особыми испытаниями, зарабатывают монеты и используют безопасные коридоры, чтобы подготовиться к следующей встрече.</p>
+      <div class="grid">
+        <article class="card"><span class="tag">Исследование</span><h3>Процедурный путь</h3><p class="muted">Комнаты и соединяющие их коридоры создаются процедурно. В комнатах есть препятствия и боевые задачи.</p></article>
+        <article class="card"><span class="tag">Решения</span><h3>Торговцы вместо дропа</h3><p class="muted">Предметы, способности и Камни Душ приобретаются у торговцев в коридорах до и после комнат. Предметы с врагов не выпадают.</p></article>
+        <article class="card"><span class="tag">Испытания</span><h3>Мини-боссы и боссы</h3><p class="muted">Некоторые комнаты содержат мини-боссов. Комната №30 — большая босс-комната, но не конец забега.</p></article>
+      </div>
+    </div>
+  </section>
 
-      const role = document.getElementById("build-role");
-      const title = document.getElementById("build-title");
-      const stack = document.getElementById("build-stack");
-      const plan = document.getElementById("build-plan");
-      const count = document.getElementById("build-count");
-      const dots = Array.from(document.querySelectorAll(".build-dots span"));
-      const button = document.getElementById("build-button");
-      let index = 0;
+  <section id="loop">
+    <div class="wrap">
+      <div class="eyebrow">Игровой цикл</div>
+      <h2>Бой → подготовка → следующий вызов</h2>
+      <div class="steps">
+        <div class="step"><h3>Боевая комната</h3><p class="muted">Волны врагов, цели, препятствия и специальные испытания.</p></div>
+        <div class="step"><h3>Безопасный коридор</h3><p class="muted">Команда тратит монеты у торговцев, меняет предметы и способности.</p></div>
+        <div class="step"><h3>Новая комната</h3><p class="muted">Путь продолжается. Победа над большим боссом в комнате №30 не завершает забег.</p></div>
+      </div>
+      <div class="notice"><strong>Важно:</strong> комната №30 — важный босс-этап, а не финал. Точная схема следующих больших боссов ещё уточняется.</div>
+    </div>
+  </section>
 
-      function render(next) {
-        const build = builds[next];
-        role.textContent = build.role;
-        title.textContent = build.title;
-        stack.textContent = build.stack;
-        plan.textContent = build.plan;
-        count.textContent = String(next + 1).padStart(2, "0") + " / " + String(builds.length).padStart(2, "0");
-        dots.forEach(function (dot, i) {
-          dot.classList.toggle("on", i === next);
-        });
-      }
+  <section id="builds">
+    <div class="wrap">
+      <div class="eyebrow">Персонажи и развитие</div>
+      <h2>Мягкие архетипы, свободные сочетания</h2>
+      <p class="muted" style="max-width:780px">Архетип задаёт базовые сильные стороны, но не запирает героя в одной роли. Персонажи одного направления могут заметно отличаться вторичными характеристиками.</p>
+      <div class="grid">
+        <article class="card"><span class="tag">Базовый профиль</span><h3>Живучесть</h3><p class="muted">Высокое здоровье и сопротивления. У конкретного героя дополнительный акцент может быть на контроле или уроне.</p></article>
+        <article class="card"><span class="tag">Базовый профиль</span><h3>Урон</h3><p class="muted">Физический или магический урон как основа. Выживаемость и контроль различаются от героя к герою.</p></article>
+        <article class="card"><span class="tag">Базовый профиль</span><h3>Поддержка</h3><p class="muted">Усиление себя и союзников, ауры, лечение и другие полезные эффекты. Остальные параметры зависят от персонажа.</p></article>
+      </div>
+      <div class="notice">Названия архетипов пока не утверждены. Это описания базовых направлений, а не окончательные классы.</div>
+      <h2 style="margin-top:42px">Выбор способностей</h2>
+      <p class="muted" style="max-width:780px">У персонажа есть как минимум четыре способности: три основные и ультимативная. Способности бывают активными, переключаемыми или пассивными. Доступный набор способностей шире, чем число экипированных слотов.</p>
+      <p><strong>Лимит сборки — до 6 одновременно выбранных слотов способностей.</strong> Игрок выбирает, что взять, а новые предложения торговца могут потребовать заменить уже выбранную способность.</p>
+      <h2 style="margin-top:42px">Урон, предметы и Камни Душ</h2>
+      <div class="grid">
+        <article class="card"><h3>Три типа урона</h3><p class="muted">Физический, магический и чистый. Точные формулы защиты уточняются.</p></article>
+        <article class="card"><h3>Предметы</h3><p class="muted">Грейды, сокеты, повторения и сочетания. Баланс не должен поощрять одну доминирующую стратегию.</p></article>
+        <article class="card"><h3>Камни Душ</h3><p class="muted">Меняют поведение способностей, а не только числовые параметры. Например, меняют число срабатываний, область и эффекты контроля.</p></article>
+      </div>
+      <p class="muted" style="margin-top:16px">Система числовых модификаторов ещё уточняется; окончательное название не выбрано.</p>
+    </div>
+  </section>
 
-      button.addEventListener("click", function () {
-        index = (index + 1) % builds.length;
-        render(index);
-      });
-    }());
-  </script>
+  <section id="co-op">
+    <div class="wrap">
+      <div class="eyebrow">Вместе сильнее</div>
+      <h2>Кооперативный PvE</h2>
+      <p class="muted" style="max-width:780px">Целевой диапазон — от одного до шести игроков. Важная часть задумки — совместное планирование сборок, поддержка союзников и адаптация к испытаниям. Локальная игра и онлайн рассматриваются; Steam — возможная площадка дальнейшего выпуска.</p>
+    </div>
+  </section>
+
+  <section id="status">
+    <div class="wrap">
+      <div class="eyebrow">Текущий этап</div>
+      <h2>Проект в разработке</h2>
+      <p class="muted" style="max-width:780px">Сейчас формируется и проверяется основа проекта: документация, архитектура и первый вертикальный срез. Страница будет обновляться по мере появления реально работающих систем.</p>
+      <div class="actions">
+        <a class="button primary" href="https://github.com/MIRAJE-coder/kfl">Следить за разработкой на GitHub</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">KFL — временное рабочее название. Все неутверждённые детали остаются предварительными.</div>
+</footer>
 </body>
 </html>
