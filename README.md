@@ -1,7 +1,3 @@
-<p align="center">
-  <img src="Documentation/Assets/Logos/kfl-icon-lowpoly.svg" alt="KFL — low-poly skull room" width="160">
-</p>
-
 <h1 align="center">KFL</h1>
 
 <p align="center">
@@ -90,4 +86,4 @@ Low-poly минимализм: простые формы, тёмное фэнт�
 
 ---
 
-Рабочее название проекта — KFL. Название и логотип будут уточняться.
+Рабочее название проекта — KFL. Название будет уточняться.
